@@ -89,7 +89,7 @@
         <label>Period<select id="fp"><option value="">All periods</option>${periods.map(p=>`<option ${f.period===p?"selected":""}>${esc(p)}</option>`).join("")}</select></label>
         <button class="btn small" id="csv">Download CSV</button><button class="btn small" id="print">Print</button>
       </div>
-      <div class="tabs">${[["students","Students"],["missed","Most missed"],["map","Station map and rubric"]].map(([k,t])=>`<button class="stab sky ${view===k?"on":""}" data-v="${k}">${t}</button>`).join("")}</div>
+      <div class="tabs">${[["students","Students"],["missed","Most missed"],["ready","Week 5 readiness"],["map","Station map and rubric"]].map(([k,t])=>`<button class="stab sky ${view===k?"on":""}" data-v="${k}">${t}</button>`).join("")}</div>
       <div id="view"></div>`;
     document.getElementById("fw").onchange=e=>{f.week=e.target.value;f.station="";render();};
     document.getElementById("fs").onchange=e=>{f.station=e.target.value;render();};
@@ -97,7 +97,7 @@
     document.getElementById("csv").onclick=csv;
     document.getElementById("print").onclick=()=>window.print();
     main.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;render();});
-    ({students,missed,map})[view]();
+    ({students,missed,ready,map})[view]();
   }
   function students(){
     const list=filtered(), V=document.getElementById("view");
@@ -129,6 +129,29 @@
       ${items.map(x=>{const p=Math.round(x.sum/x.n*100),m=ST[x.st];return `<tr><td>${barHTML(p)}</td><td class="${p<60?"low":""}">${esc(x.t.label)}</td><td>W${m?m.w.num:""} ${m?esc(m.s.part):esc(x.st)}</td><td>${esc(x.t.test)}</td><td>${esc(x.t.dok)}</td><td>${x.n}</td></tr>`;}).join("")}</table>
       <h3 style="margin-top:18px">Written responses (scored so far)</h3>
       ${Object.keys(wagg).length?`<table class="t"><tr><th>Average (0-3)</th><th>Prompt</th><th>Station</th><th>Scored</th></tr>${Object.values(wagg).sort((a,b)=>a.sum/a.n-b.sum/b.n).map(x=>{const m=ST[x.st];return `<tr><td>${(x.sum/x.n).toFixed(1)}</td><td>${esc(x.w.label)}</td><td>W${m?m.w.num:""} ${m?esc(m.s.part):""}</td><td>${x.n}</td></tr>`;}).join("")}</table>`:`<p class="tag">No written responses scored yet.</p>`}`;
+  }
+  const ELS=[["a","S8P1.a Classify matter"],["b","S8P1.b Particle motion"],["c","S8P1.c Properties, investigations"],["d","S8P1.d Physical vs. chemical"],["f","S8P1.f Conservation"]];
+  function ready(){
+    const V=document.getElementById("view");
+    const list=rows.filter(r=>String(r.week)==="5"&&(!f.period||String(r.period)===f.period));
+    if(!list.length){V.innerHTML=`<div class="card">No Week 5 review submissions yet${f.period?" for this period":""}. This view uses Week 5 only; the week and station filters do not apply.</div>`;return;}
+    const st={}, cls={};
+    list.forEach(r=>{
+      const k=r.period+"|"+r.student, o=st[k]=st[k]||{name:r.student,period:r.period,done:new Set(),el:{}};
+      o.done.add(r.station);
+      const add=(el,v)=>{if(!el||el==="vocab")return;(o.el[el]=o.el[el]||{s:0,n:0});o.el[el].s+=v;o.el[el].n++;(cls[el]=cls[el]||{s:0,n:0});cls[el].s+=v;cls[el].n++;};
+      (r.tasks||[]).forEach(t=>add(t.el,t.score));
+      (r.writing||[]).forEach(w=>{const sc=(r.writingScores||{})[w.id];if(sc!=null)add(w.el,sc/3);});
+    });
+    const P=x=>x&&x.n?Math.round(x.s/x.n*100):null;
+    const cell=p=>p==null?`<td class="tag">not yet</td>`:`<td class="${p<60?"low":""}">${p}%${p<60?" ⚑":""}</td>`;
+    const studs=Object.values(st).map(o=>{const ps=ELS.map(([e])=>P(o.el[e])).filter(p=>p!=null);o.overall=ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length):null;return o;})
+      .sort((a,b)=>(a.overall==null?999:a.overall)-(b.overall==null?999:b.overall));
+    V.innerHTML=`<p class="tag">Week 5 review only, lowest overall first. ⚑ = under 60%. Each element counts its auto-scored tasks plus any written answers you have scored (score ÷ 3). S8P1.e is a bonus and is not in the overall, since it is not on the Unit 5 test.</p>
+      <table class="t"><tr><th>Student</th><th>Per.</th><th>Stations</th>${ELS.map(([e,n])=>`<th>${esc(n)}</th>`).join("")}<th>Overall (a to f)</th><th>S8P1.e bonus</th></tr>
+      <tr style="background:var(--sun-tint)"><td><b>Class average</b></td><td></td><td></td>${ELS.map(([e])=>cell(P(cls[e]))).join("")}<td></td>${cell(P(cls.e))}</tr>
+      ${studs.map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.period)}</td><td>${o.done.size} of 5</td>${ELS.map(([e])=>cell(P(o.el[e]))).join("")}${cell(o.overall)}${cell(P(o.el.e))}</tr>`).join("")}</table>
+      <p class="tag" style="margin-top:10px">Use it Wednesday: group students by their flagged elements for reteaching before the test.</p>`;
   }
   function map(){
     document.getElementById("view").innerHTML=`<div class="card"><h3>Writing rubric (0-3)</h3><table class="t">

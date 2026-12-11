@@ -1,6 +1,6 @@
 # Matter Lab: Coastal McIntosh (Grade 8, S8P1)
 
-Four weekly station sets for Unit 5B Matter. Each week has a Word Lab and Stations A, B, and C.
+Four weekly station sets for Unit 5B Matter plus a Week 5 review. Weeks 1 to 4 each have a Word Lab and Stations A, B, and C. Week 5 has a warm-up, three review stations, and a bonus S8P1.e station.
 
 | Week | Standard | Stations | Unit 5 test items |
 |---|---|---|---|
@@ -8,6 +8,7 @@ Four weekly station sets for Unit 5B Matter. Each week has a Word Lab and Statio
 | 2 States of Matter | S8P1.b | Word Lab, Watch Then Read the Model, Build the States, Explain the Tire Pressure | Q4, Q5, Q6 |
 | 3 Properties and Changes | S8P1.c, S8P1.d | Word Lab, The Mystery Sinker, Design a Fair Test, Physical or Chemical | Q7 to Q12 |
 | 4 Reactions and Conservation | S8P1.f (S8P1.e spiral) | Word Lab, Count the Atoms, Build the Products, Where Did the Mass Go | Q13, Q14, Q15 |
+| 5 Unit Review | S8P1.a to f (S8P1.e bonus) | Word Warm-up, Classify and Move Particles, Properties and Changes, Conservation of Matter, Bonus: Atoms and the Periodic Table | All |
 
 The teacher page has a full task-by-task map (Station map and rubric tab).
 
@@ -75,5 +76,6 @@ Use **Deploy > Manage deployments > pencil icon > Version: New version > Deploy*
 ## How it works for the teacher
 - **Students tab:** checked score for each station, plus a 0 to 3 box for every written answer. Click **View** to read the writing and see each task.
 - **Most missed tab:** every task ranked from lowest to highest, with the Unit 5 test item it prepares for. Use this before the Friday quiz.
+- **Week 5 readiness tab:** each student's Week 5 review results by standard element (a, b, c, d, f), lowest first, with anything under 60% flagged. S8P1.e shows as a separate bonus column.
 - **Station map and rubric tab:** the writing rubric and the task-to-test-item map.
 - **Download CSV** gives scores for the current filter.

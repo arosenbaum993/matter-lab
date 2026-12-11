@@ -574,5 +574,195 @@ window.LAB = {
       }
     ]
   }
+  ,
+
+  /* ======================= WEEK 5: UNIT REVIEW (S8P1.a-f, S8P1.e bonus) =======================
+     Every scored task carries el (the standard element) so the teacher page can report readiness by element. */
+  {
+    id: "w5", num: 5, title: "Unit Review", std: "S8P1.a-f",
+    scene: "Getting Ready for the Matter Test",
+    review: true,
+    stations: [
+      {
+        id: "w5v", part: "Warm-up", color: "coral", title: "Word Warm-up",
+        std: "S8P1.a-f", test: "All", dok: "1",
+        blocks: [
+          { type: "directions", text: "Match each word to what it means. You will use every one of these words again in the stations." },
+          { type: "sort", id: "w5v1", el: "vocab", test: "All", dok: 1, label: "Match terms to meanings",
+            prompt: "Tap a word, then tap the meaning it matches.",
+            bins: [
+              "A pure substance made of two or more kinds of atoms joined together",
+              "A mixture where you can see the different parts",
+              "The energy of moving particles",
+              "How much mass is packed into a space",
+              "A change that makes a new substance",
+              "A substance you start with in a chemical reaction"
+            ],
+            cards: [
+              { t: "compound", bin: 0 }, { t: "heterogeneous mixture", bin: 1 }, { t: "thermal energy", bin: 2 },
+              { t: "density", bin: 3 }, { t: "chemical change", bin: 4 }, { t: "reactant", bin: 5 }
+            ],
+            why: "Compound: joined atoms, one kind of particle. Heterogeneous: you can see the parts. Thermal energy: moving particles. Density: mass ÷ volume. Chemical change: new substance. Reactant: what you start with." },
+          { type: "write", id: "w5vw", el: "vocab", minWords: 10, label: "Use two words in one sentence",
+            prompt: "Pick TWO words from the matching. Use both in one sentence about something you have seen on the coast.",
+            frames: ["When ______, it is a ______ because ______."],
+            mustUse: [],
+            model: "When a steel crab trap rusts, it is a chemical change because the iron reacts with oxygen to make a new substance." }
+        ]
+      },
+      {
+        id: "w5a", part: "Station A", color: "sky", title: "Classify and Move Particles",
+        std: "S8P1.a, S8P1.b", test: "Q1 to Q6", dok: "2-3",
+        blocks: [
+          { type: "key", els: ["C", "O", "H", "N", "He"] },
+          { type: "sort", id: "w5a1", el: "a", test: "Q1", dok: 2, label: "Classify three new models",
+            prompt: "Classify each sample. Tap a model, then tap its box.",
+            bins: ["Element", "Compound", "Mixture"],
+            cards: [
+              { t: "Sample X", model: { kind: "mix", counts: { He: 8 }, seed: 51 }, bin: 0 },
+              { t: "Sample Y", model: { kind: "mix", counts: { CH4: 5 }, seed: 52 }, bin: 1 },
+              { t: "Sample Z", model: { kind: "mix", counts: { CO2: 3, O2: 3 }, seed: 53 }, bin: 2 }
+            ],
+            why: "X has one kind of atom (He): element. Y has one kind of particle made of C and H joined: compound. Z has two kinds of particles that are not joined: mixture." },
+          { type: "mc", id: "w5a2", el: "a", test: "Q3", dok: 2, label: "Salad dressing",
+            prompt: "A bottle of salad dressing settles into an oil layer on top, a vinegar layer below, and herbs floating in between. How should it be classified?",
+            options: ["Heterogeneous mixture", "Homogeneous mixture", "Compound", "Element"], answer: 0,
+            why: "You can see the separate parts (layers and herbs), so it is a heterogeneous mixture." },
+          { type: "mc", id: "w5a3", el: "a", test: "Q2", dok: 3, label: "Freezing point data",
+            prompt: "A student froze three samples each of two clear liquids. Which conclusion is best supported?",
+            table: { head: ["Liquid", "Sample 1 (°C)", "Sample 2 (°C)", "Sample 3 (°C)"], rows: [["P", "0.0", "0.0", "0.0"], ["Q", "-1.5", "-2.1", "-1.8"]] },
+            options: [
+              "Liquid P is likely a pure substance and liquid Q is likely a mixture, because only P freezes at the same temperature every time.",
+              "Liquid Q is a pure substance because it freezes at colder temperatures.",
+              "Both liquids are pure substances because both are clear.",
+              "Both liquids are mixtures because both freeze."
+            ], answer: 0,
+            why: "A fixed freezing point points to a pure substance. A freezing point that changes from sample to sample points to a mixture." },
+          { type: "mc", id: "w5a4", el: "b", test: "Q4", dok: 2, label: "Ice machine model",
+            prompt: "The ice machine at the fish house turns liquid water into ice. Which model shows the water particles AFTER they freeze?",
+            optionModels: [
+              { kind: "state", arr: 2, mot: 2 }, { kind: "state", arr: 0, mot: 3 },
+              { kind: "state", arr: 0, mot: 0 }, { kind: "state", arr: 1, mot: 1 }
+            ],
+            options: ["Model A", "Model B", "Model C", "Model D"], answer: 2,
+            why: "Ice is a solid: particles packed in rows that only vibrate in place (Model C). Model B is packed but moving fastest, which does not happen in a solid." },
+          { type: "mc", id: "w5a5", el: "b", test: "Q4, Q5", dok: 2, label: "Hot air balloon",
+            prompt: "A burner heats the air inside a hot air balloon. What happens to the air particles inside?",
+            options: ["They move faster and spread farther apart.", "They get bigger.", "They slow down and pack together.", "New air particles are made."], answer: 0,
+            why: "Adding thermal energy makes particles move faster and spread out. They do not grow, and no new particles are made." },
+          { type: "mc", id: "w5a6", el: "b", test: "Q6", dok: 2, label: "Which change removes thermal energy",
+            prompt: "Which change happens when thermal energy is REMOVED?",
+            options: ["Steam from a crab boil turns into drops on a cold window", "Ice melts in the sun", "Water boils in a pot", "Butter melts on hot shrimp"], answer: 0,
+            why: "Steam turning to liquid (condensing) means the particles lost thermal energy. The other three all add thermal energy." },
+          { type: "write", id: "w5aw", el: "b", minWords: 15, label: "Explain: making ice",
+            prompt: "Explain what the ice machine must do to the water's thermal energy to make ice, and what that does to the particles.",
+            frames: ["The ice machine must ______ thermal energy.", "This makes the particles ______."],
+            mustUse: ["thermal energy", "particles"],
+            model: "The ice machine must remove thermal energy from the water. This makes the particles slow down until they lock into rows and only vibrate, so the water becomes solid ice." }
+        ]
+      },
+      {
+        id: "w5b", part: "Station B", color: "grass", title: "Properties and Changes",
+        std: "S8P1.c, S8P1.d", test: "Q7 to Q12", dok: "2-3",
+        blocks: [
+          { type: "numeric", id: "w5b1", el: "c", test: "Q7", dok: 2, label: "Density of a beach stone",
+            prompt: "A stone from the beach has a mass of 54 g. It pushes the water in a graduated cylinder up by 20 mL. What is its density?",
+            unit: "g/mL", answer: 2.7, tol: 0.05,
+            why: "Density = mass ÷ volume = 54 g ÷ 20 mL = 2.7 g/mL." },
+          { type: "mc", id: "w5b2", el: "c", test: "Q7", dok: 2, label: "Float or sink",
+            prompt: "Salt water has a density of 1.03 g/mL. Which object will FLOAT in salt water?",
+            options: ["A cork float, 0.24 g/mL", "A beach stone, 2.7 g/mL", "A lead sinker, 11.3 g/mL", "A steel hook, 7.9 g/mL"], answer: 0,
+            why: "An object floats when its density is less than the liquid's. Only the cork (0.24) is less than 1.03." },
+          { type: "mc", id: "w5b3", el: "c", test: "Q8", dok: 3, label: "Fair test: rust protection",
+            prompt: "A student tests which of three paints best protects steel from rust in salt spray. Which variable must be kept the SAME for a fair test?",
+            options: ["The size of each steel piece and how long it is sprayed", "The type of paint", "Which paint rusts first", "The color of each paint"], answer: 0,
+            why: "The paint is what is being tested, so it changes. Everything else, like steel size and spray time, must stay the same." },
+          { type: "sort", id: "w5b4", el: "d", test: "Q10, Q11", dok: 2, label: "Sort six changes",
+            prompt: "Sort each change. Tap a card, then tap its box.",
+            bins: ["Physical change", "Chemical change"],
+            cards: [
+              { t: "Sugar dissolves in sweet tea", bin: 0 }, { t: "Milk sours in a hot truck", bin: 1 },
+              { t: "A glass jar breaks", bin: 0 }, { t: "Fireworks explode over the river", bin: 1 },
+              { t: "Fog forms over the marsh at dawn", bin: 0 }, { t: "Bread browns in a toaster", bin: 1 }
+            ],
+            why: "Dissolving, breaking, and fog forming make no new substance. Souring, exploding fireworks, and browning bread all make new substances." },
+          { type: "mc", id: "w5b5", el: "d", test: "Q12", dok: 2, multi: 2, label: "Two powders and water",
+            prompt: "A student mixes two white powders with water. Which TWO observations are evidence of a chemical change? Select TWO.",
+            options: ["The cup gets cold even though nothing cold was added.", "A gas with a new smell forms.", "The powder dissolves and can't be seen.", "The mixture gets thicker when stirred.", "The mixture stays white."], answer: [0, 1],
+            why: "An unexpected temperature change and a new gas are signs of a new substance. Dissolving and stirring thicker are physical." },
+          { type: "write", id: "w5bw", el: "d", minWords: 20, label: "CER: fog over the marsh",
+            prompt: "Fog forms over the marsh at dawn when water vapor in the air cools into tiny drops. Physical or chemical change? Give a claim, evidence, and reasoning.",
+            frames: ["Claim: Fog forming is a ______ change.", "Evidence: ______.", "Reasoning: ______."],
+            mustUse: ["physical change", "new substance"],
+            model: "Claim: Fog forming is a physical change. Evidence: Water vapor turns into tiny drops of liquid water; it is still water. Reasoning: A physical change only changes state, size, or shape. No new substance forms, so fog forming is physical." }
+        ]
+      },
+      {
+        id: "w5c", part: "Station C", color: "sun", title: "Conservation of Matter",
+        std: "S8P1.f", test: "Q13 to Q15", dok: "2-3",
+        blocks: [
+          { type: "equation", text: "2C₂H₆ + 7O₂ → 4CO₂ + 6H₂O" },
+          { type: "count", id: "w5c1", el: "f", test: "Q14", dok: 2, label: "Count atoms: burning ethane",
+            prompt: "Ethane is a gas in some boat stoves. Count the atoms on each side.",
+            els: ["C", "H", "O"], answer: [[4, 4], [12, 12], [14, 14]],
+            why: "Reactants: C = 2 × 2 = 4, H = 2 × 6 = 12, O = 7 × 2 = 14. Products: C = 4, H = 6 × 2 = 12, O = 4 × 2 + 6 = 14." },
+          { type: "key", els: ["N", "H"] },
+          { type: "showModel", model: { kind: "row", groups: [["N2", 1], ["H2", 3]] } },
+          { type: "build", id: "w5c2", el: "f", test: "Q15", dok: 3, label: "Build the products: ammonia",
+            prompt: "Nitrogen and hydrogen react to make ammonia (NH₃), used in fertilizer. Build the products from these reactants. Use every atom.",
+            palette: ["NH3", "N2", "H2", "H2O"],
+            check: "ammoniaProducts",
+            why: "2 N and 6 H atoms go in. They rearrange into 2 NH₃ particles, which still have 2 N and 6 H." },
+          { type: "mc", id: "w5c3", el: "f", test: "Q14", dok: 2, label: "Oxygen atoms in the products",
+            prompt: "In 2Mg + O₂ → 2MgO, how many oxygen atoms are in the products?",
+            options: ["1", "2", "3", "4"], answer: 1,
+            why: "2MgO means two MgO particles, each with 1 O atom, so 2 O atoms. That matches the 2 O atoms in O₂." },
+          { type: "text", title: "Copper in the lab", body: "A class heated copper powder two ways. One group heated it in an open dish. Another group heated it in a sealed glass tube with air inside. Copper reacts with oxygen to make a black powder." },
+          { type: "table", caption: "Mass before and after heating", head: ["Setup", "Before (g)", "After (g)"],
+            rows: [["Open dish (copper only)", "2.00", "2.50"], ["Sealed tube (copper + tube + air)", "35.00", "35.00"]] },
+          { type: "write", id: "w5cw", el: "f", minWords: 35, label: "CER: open dish vs. sealed tube (no choices)", dok: 3,
+            prompt: "Use the law of conservation of matter to explain BOTH results: why the open dish gained 0.50 g, and why the sealed tube stayed at 35.00 g.",
+            frames: ["Claim: Matter was ______ in both setups.", "Evidence: The open dish ______. The sealed tube ______.", "Reasoning: In the open dish, oxygen atoms from ______. In the sealed tube, ______, so ______."],
+            mustUse: ["conservation of matter", "atoms", "oxygen"],
+            model: "Claim: Matter was conserved in both setups. Evidence: The open dish went from 2.00 g to 2.50 g. The sealed tube stayed at 35.00 g. Reasoning: In the open dish, oxygen atoms from the room's air joined the copper, and the scale was only weighing the copper, so it gained the oxygen's 0.50 g. In the sealed tube, the oxygen came from the air already inside, so every atom stayed on the scale and the total mass did not change. Atoms were rearranged, not created." }
+        ]
+      },
+      {
+        id: "w5e", part: "Bonus", color: "grape", title: "Atoms and the Periodic Table",
+        std: "S8P1.e (bonus, not on the Unit 5 test)", test: "Spiral", dok: "1-2", bonus: true,
+        blocks: [
+          { type: "directions", text: "Bonus review from the Atoms and Periodic Table mini-unit. Use the key to read the oxygen box." },
+          { type: "showModel", model: { kind: "ptbox", key: true, z: 8, sym: "O", name: "Oxygen", mass: "16.00" } },
+          { type: "numeric", id: "w5e1", el: "e", test: "Spiral", dok: 1, label: "Protons in oxygen",
+            prompt: "How many protons does an oxygen atom have?", unit: "protons", answer: 8, tol: 0,
+            why: "The atomic number (8) is the number of protons." },
+          { type: "numeric", id: "w5e2", el: "e", test: "Spiral", dok: 2, label: "Neutrons in oxygen",
+            prompt: "About how many neutrons does an oxygen atom have? (Round the atomic mass, then subtract the protons.)", unit: "neutrons", answer: 8, tol: 0,
+            why: "Atomic mass 16.00 rounds to 16. 16 − 8 protons = 8 neutrons." },
+          { type: "numeric", id: "w5e3", el: "e", test: "Spiral", dok: 1, label: "Electrons in neutral oxygen",
+            prompt: "How many electrons does a neutral oxygen atom have?", unit: "electrons", answer: 8, tol: 0,
+            why: "A neutral atom has the same number of electrons as protons: 8." },
+          { type: "mc", id: "w5e4", el: "e", test: "Spiral", dok: 2, label: "Pick the sodium model",
+            prompt: "Sodium (Na) has atomic number 11 and an atomic mass of about 23. Which model shows a neutral sodium atom?",
+            optionModels: [
+              { kind: "bohr", p: 11, n: 12, shells: [2, 8, 2] }, { kind: "bohr", p: 11, n: 12, shells: [2, 8, 1] },
+              { kind: "bohr", p: 12, n: 11, shells: [2, 8, 1] }, { kind: "bohr", p: 11, n: 12, shells: [2, 9] }
+            ],
+            options: ["Model A", "Model B", "Model C", "Model D"], answer: 1,
+            why: "Neutral sodium has 11 protons, 12 neutrons (23 − 11), and 11 electrons in shells of 2, 8, and 1 (Model B). Model A has 12 electrons. Model C swaps protons and neutrons. Model D puts 9 electrons in the second shell, which holds only 8." },
+          { type: "mc", id: "w5e5", el: "e", test: "Spiral", dok: 2, label: "Periodic table columns",
+            prompt: "Lithium, sodium, and potassium are in the same column (group) of the periodic table. What does that tell you?",
+            options: ["They have similar properties, like reacting strongly with water.", "They have the same atomic mass.", "They have the same number of protons.", "They are all gases."], answer: 0,
+            why: "Elements in the same group have the same number of outer electrons, so they behave in similar ways." },
+          { type: "write", id: "w5ew", el: "e", minWords: 15, label: "Explain: finding neutrons",
+            prompt: "Explain how you used the oxygen box to find the number of neutrons.",
+            frames: ["The atomic number tells ______.", "To find neutrons, I ______."],
+            mustUse: ["protons", "neutrons"],
+            model: "The atomic number tells the number of protons, 8. To find neutrons, I rounded the atomic mass to 16 and subtracted the 8 protons to get 8 neutrons." }
+        ]
+      }
+    ]
+  }
+
   ]
 };

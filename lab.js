@@ -37,9 +37,10 @@
     H2O: [["O", 0, -.2], ["H", -.85, .45], ["H", .85, .45]],
     CO2: [["O", -1, 0], ["C", 0, 0], ["O", 1, 0]], CO: [["C", -.5, 0], ["O", .5, 0]],
     CH4: [["C", 0, 0], ["H", -1, 0], ["H", 1, 0], ["H", 0, -1], ["H", 0, 1]],
-    NaCl: [["Na", -.5, 0], ["Cl", .5, 0]], He: [["He", 0, 0]], C: [["C", 0, 0]]
+    NaCl: [["Na", -.5, 0], ["Cl", .5, 0]], He: [["He", 0, 0]], C: [["C", 0, 0]],
+    NH3: [["N", 0, -.15], ["H", -.95, .35], ["H", .95, .35], ["H", 0, 1]]
   };
-  const SPNAME = { O2: "O₂", N2: "N₂", H2: "H₂", H2O: "H₂O", CO2: "CO₂", CO: "CO", CH4: "CH₄", NaCl: "NaCl (salt)", He: "He", C: "C" };
+  const SPNAME = { O2: "O₂", N2: "N₂", H2: "H₂", H2O: "H₂O", CO2: "CO₂", CO: "CO", CH4: "CH₄", NaCl: "NaCl (salt)", He: "He", C: "C", NH3: "NH₃" };
   function shuffleIdx(n, key) { let h = 7; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const R = rng(h), idx = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx; }
   const kinds = sp => new Set(SP[sp].map(a => a[0])).size;
   function rng(seed) { let t = seed >>> 0; return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; }
@@ -93,6 +94,24 @@
         }
       }
       return svgWrap(W * scale, H * scale, `<g transform="scale(${scale})">${out}</g>`);
+    }
+    if (m.kind === "state") return stateModel(m.arr, m.mot);
+    if (m.kind === "ptbox") {
+      const box = (x, z, sym, name, mass, lbl) => `<rect x="${x}" y="8" width="110" height="124" rx="6" fill="#fff" stroke="#2a2623" stroke-width="2"/>`
+        + `<text x="${x + 10}" y="30" font-size="16" font-family="Arial" font-weight="bold">${z}</text><text x="${x + 55}" y="78" font-size="40" text-anchor="middle" font-family="Arial" font-weight="bold">${sym}</text>`
+        + `<text x="${x + 55}" y="102" font-size="13" text-anchor="middle" font-family="Arial">${name}</text><text x="${x + 55}" y="122" font-size="13" text-anchor="middle" font-family="Arial">${mass}</text>`
+        + (lbl ? `<text x="${x + 112}" y="28" font-size="11" font-family="Arial" fill="#1d5f96">← atomic number</text><text x="${x + 112}" y="72" font-size="11" font-family="Arial" fill="#1d5f96">← symbol</text><text x="${x + 112}" y="100" font-size="11" font-family="Arial" fill="#1d5f96">← name</text><text x="${x + 112}" y="120" font-size="11" font-family="Arial" fill="#1d5f96">← atomic mass</text>` : "");
+      return svgWrap(400, 152, `<text x="4" y="6" font-size="0"> </text>` + box(4, 6, "C", "Carbon", "12.01", true).replace("<rect", '<rect stroke-dasharray="4 3"') + `<text x="59" y="148" font-size="11" font-weight="bold" text-anchor="middle" font-family="Arial">KEY</text>` + box(270, m.z, m.sym, m.name, m.mass, false));
+    }
+    if (m.kind === "bohr") {
+      const cx = 95, cy = 70; let out = "";
+      m.shells.forEach((n, si) => {
+        const r = 30 + si * 16;
+        out += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2a2623" stroke-width="1"/>`;
+        for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / n; out += `<circle cx="${(cx + r * Math.cos(a)).toFixed(1)}" cy="${(cy + r * Math.sin(a)).toFixed(1)}" r="3.6" fill="#2b7bbf" stroke="#2a2623" stroke-width=".8"/>`; }
+      });
+      out += `<circle cx="${cx}" cy="${cy}" r="20" fill="#f6b3ab" stroke="#2a2623" stroke-width="1.3"/><text x="${cx}" y="${cy - 2}" font-size="10" text-anchor="middle" font-family="Arial">${m.p} p</text><text x="${cx}" y="${cy + 10}" font-size="10" text-anchor="middle" font-family="Arial">${m.n} n</text>`;
+      return svgWrap(190 * scale, 140 * scale, `<g transform="scale(${scale})">${out}</g>`);
     }
     if (m.kind === "row") {
       let x = 10, out = "", h = 70;
@@ -154,6 +173,7 @@
     compound: c => { const sp = Object.keys(c).filter(k => c[k] > 0); return sp.length === 1 && kinds(sp[0]) >= 2 && c[sp[0]] >= 4; },
     mixElemComp: c => { const sp = Object.keys(c).filter(k => c[k] > 0); if (sp.length !== 2) return false; const e = sp.filter(s => kinds(s) === 1), p = sp.filter(s => kinds(s) >= 2); return e.length === 1 && p.length === 1 && sp.every(s => c[s] >= 2); },
     marshWater: c => { const sp = Object.keys(c).filter(k => c[k] > 0); return sp.length === 2 && (c.H2O || 0) > (c.NaCl || 0) && (c.NaCl || 0) >= 1; },
+    ammoniaProducts: c => { const sp = Object.keys(c).filter(k => c[k] > 0); return sp.length === 1 && c.NH3 === 2; },
     methaneProducts: c => { const sp = Object.keys(c).filter(k => c[k] > 0); return sp.length === 2 && c.CO2 === 1 && c.H2O === 2; }
   };
   const countOf = list => { const c = {}; (list || []).forEach(s => c[s] = (c[s] || 0) + 1); return c; };
@@ -229,7 +249,7 @@
     app.innerHTML = topbar() + `<div class="wrap">${ENDPOINT ? "" : `<div class="banner noprint">Preview mode: results are saved on this device only. Add the Apps Script link in config.js to send results to the teacher.</div>`}
       <h2 style="margin-top:12px">Pick this week's stations</h2><div class="weeks">${LAB.weeks.map(w => {
       const done = w.stations.filter(s => (store.get(stKey(s.id), {}) || {}).submitted).length;
-      return `<button class="week" data-w="${w.id}"><span class="pill ${["coral", "sky", "grass", "sun"][w.num - 1]}">Week ${w.num}</span><h2>${esc(w.title)}</h2><div class="tag">${esc(w.scene)} · ${esc(w.std)}</div><div class="prog">${done} of ${w.stations.length} stations done</div></button>`;
+      return `<button class="week" data-w="${w.id}"><span class="pill ${["coral", "sky", "grass", "sun", "grape"][w.num - 1]}">Week ${w.num}</span><h2>${esc(w.title)}</h2><div class="tag">${esc(w.scene)} · ${esc(w.std)}</div><div class="prog">${done} of ${w.stations.length} stations done</div></button>`;
     }).join("")}</div></div>`;
     bindTop();
     app.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { const w = LAB.weeks.find(x => x.id === b.dataset.w); go(w.id + "-" + w.stations[0].id); });
@@ -266,8 +286,8 @@
       if (!sub.dataset.armed) { sub.dataset.armed = "1"; sub.textContent = "Tap again to lock in. You cannot change answers after this."; sub.classList.add("coral"); return; }
       let auto = 0, max = 0; const tasks = [], writing = [];
       st.blocks.forEach(b => {
-        if (SCORED.includes(b.type)) { const sc = scoreTask(b, S.answers[b.id]); auto += sc; max += 1; tasks.push({ id: b.id, label: b.label, test: b.test, dok: b.dok, score: Math.round(sc * 100) / 100 }); }
-        if (b.type === "write") writing.push({ id: b.id, label: b.label, dok: b.dok || "", text: S.answers[b.id] });
+        if (SCORED.includes(b.type)) { const sc = scoreTask(b, S.answers[b.id]); auto += sc; max += 1; tasks.push({ id: b.id, label: b.label, test: b.test, dok: b.dok, el: b.el || "", score: Math.round(sc * 100) / 100 }); }
+        if (b.type === "write") writing.push({ id: b.id, label: b.label, dok: b.dok || "", el: b.el || "", text: S.answers[b.id] });
       });
       S.submitted = true; S.auto = Math.round(auto * 10) / 10; S.autoMax = max; S.when = new Date().toISOString(); save();
       send({ id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), ts: S.when, student: user.name, period: user.period, week: week.num, station: st.id, stationPart: st.part, stationTitle: st.title, std: st.std, auto: S.auto, autoMax: max, tasks, writing });
@@ -358,7 +378,7 @@
         const t = a || "";
         return promptRow(num, b.prompt) + `<div class="frames">${b.frames.map(f => `<button type="button" class="frame" data-frame="${esc(f)}" ${dis}>${esc(f)}</button>`).join("")}</div><div class="tag noprint">Tap a sentence starter to add it to your answer.</div>
           <textarea data-w ${dis}>${esc(t)}</textarea>
-          <div class="must">Use these words: ${b.mustUse.map(w => `<span class="${has(t, w) ? "ok" : ""}" data-must="${esc(w)}">${has(t, w) ? "✓ " : ""}${esc(w)}</span>`).join("")}</div>
+          <div class="must ${b.mustUse.length ? "" : "hidden"}">Use these words: ${b.mustUse.map(w => `<span class="${has(t, w) ? "ok" : ""}" data-must="${esc(w)}">${has(t, w) ? "✓ " : ""}${esc(w)}</span>`).join("")}</div>
           <div class="wc"><span data-wc>${words(t)}</span> words (at least ${b.minWords || 15})</div>`;
       }
     }
@@ -413,6 +433,7 @@
         let pick = null;
         root.querySelectorAll("[data-card]").forEach(c => c.onclick = e => {
           e.stopPropagation(); const i = +c.dataset.card, pos = S.answers[b.id] || {};
+          if (pos[i] != null && pick != null && pick !== i) { pos[pick] = pos[i]; set(pos); rerender(); return; }
           if (pos[i] != null) { delete pos[i]; set(pos); rerender(); return; }
           pick = i; root.querySelectorAll("[data-card]").forEach(x => x.classList.toggle("pick", +x.dataset.card === i)); root.querySelectorAll(".bin").forEach(x => x.classList.add("target"));
         });
