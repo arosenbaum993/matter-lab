@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matter Lab: Teacher Results</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Andika:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body{font-size:16px}
+  .t{width:100%;border-collapse:collapse;background:#fff}
+  .t th,.t td{border-bottom:1px solid var(--rule);padding:7px 8px;text-align:left;vertical-align:top;font-size:15px}
+  .t th{font-family:var(--display);font-weight:600;background:var(--sky-tint);position:sticky;top:56px}
+  .t select{border:2px solid var(--ink);border-radius:8px;padding:2px 4px;font-size:14px}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .filters label{font-size:14px;color:var(--muted)}
+  .filters select{display:block;border:2px solid var(--ink);border-radius:8px;padding:6px;font-size:15px}
+  .bar{height:12px;border-radius:6px;background:var(--rule);overflow:hidden;width:140px;display:inline-block;vertical-align:middle}
+  .bar i{display:block;height:100%}
+  .detail td{background:#fbfaf7}
+  .wtxt{white-space:pre-wrap;border-left:4px solid var(--sun);padding:4px 10px;margin:4px 0 10px;background:#fff}
+  .low{color:var(--coral-text);font-weight:700}
+  .tabs{display:flex;gap:8px;margin:14px 0}
+  .saved{color:var(--grass-text);font-size:13px}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><h1>Matter Lab: Teacher Results</h1><span class="who" id="who"></span><button class="btn small hidden" id="refresh">Refresh</button><button class="btn small hidden" id="logout">Lock</button></div></div>
+<div class="wrap" id="main"></div>
+<script src="config.js"></script>
+<script src="content.js"></script>
+<script>
+(function(){
+  "use strict";
+  const ENDPOINT=(window.MATTER_LAB_CONFIG||{}).ENDPOINT||"";
+  const LAB=window.LAB, main=document.getElementById("main");
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const ST={}; LAB.weeks.forEach(w=>w.stations.forEach(s=>ST[s.id]={w,s}));
+  let pw=sessionStorage.getItem("ml:pw")||"", rows=[], view="students", f={week:"",station:"",period:""}, open={};
+
+  function api(body){
+    return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({pw},body))}).then(r=>r.json());
+  }
+  function login(msg){
+    document.getElementById("refresh").classList.add("hidden");document.getElementById("logout").classList.add("hidden");
+    main.innerHTML=`<div class="card" style="max-width:460px"><h2>Teacher sign in</h2>
+      ${ENDPOINT?"":`<div class="banner">Preview mode: no Apps Script link is set in config.js, so this page shows submissions saved on this device and any password works.</div>`}
+      <p><label>Password<br><input type="password" id="pw" style="border:2px solid var(--ink);border-radius:10px;padding:8px;width:100%"></label></p>
+      <button class="btn primary" id="go">Open results</button> <span class="missing">${esc(msg||"")}</span></div>`;
+    const go=()=>{pw=document.getElementById("pw").value;load();};
+    document.getElementById("go").onclick=go;
+    document.getElementById("pw").onkeydown=e=>{if(e.key==="Enter")go();};
+  }
+  function load(){
+    if(!pw) return login();
+    if(!ENDPOINT){
+      const scores=JSON.parse(localStorage.getItem("ml:scores")||"{}");
+      rows=JSON.parse(localStorage.getItem("ml:local")||"[]").map(r=>Object.assign({},r,{writingScores:scores[r.id]||{}}));
+      sessionStorage.setItem("ml:pw",pw); return render();
+    }
+    main.innerHTML=`<p>Loading results…</p>`;
+    api({action:"results"}).then(d=>{
+      if(!d.ok){sessionStorage.removeItem("ml:pw");pw="";return login(d.error||"Could not open results.");}
+      sessionStorage.setItem("ml:pw",pw); rows=d.rows; render();
+    }).catch(()=>login("Could not reach the results sheet. Check the link in config.js."));
+  }
+  function saveScore(r,writeId,val){
+    r.writingScores=r.writingScores||{};
+    if(val==="")delete r.writingScores[writeId]; else r.writingScores[writeId]=+val;
+    if(!ENDPOINT){const s=JSON.parse(localStorage.getItem("ml:scores")||"{}");s[r.id]=r.writingScores;localStorage.setItem("ml:scores",JSON.stringify(s));return Promise.resolve({ok:true});}
+    return api({action:"score",id:r.id,writeId,score:val});
+  }
+  const pct=(a,b)=>b?Math.round(a/b*100):0;
+  const barHTML=p=>`<span class="bar"><i style="width:${p}%;background:${p<60?"var(--coral)":p<80?"var(--sun)":"var(--grass)"}"></i></span> ${p}%`;
+  function filtered(){
+    return rows.filter(r=>(!f.week||String(r.week)===f.week)&&(!f.station||r.station===f.station)&&(!f.period||String(r.period)===f.period))
+      .sort((a,b)=>String(a.period).localeCompare(String(b.period))||String(a.student).localeCompare(String(b.student))||String(a.station).localeCompare(String(b.station)));
+  }
+  function render(){
+    document.getElementById("refresh").classList.remove("hidden");document.getElementById("logout").classList.remove("hidden");
+    const periods=[...new Set(rows.map(r=>String(r.period)))].sort();
+    const wk=LAB.weeks.find(w=>String(w.num)===f.week);
+    const stOpts=(wk?wk.stations:[]).map(s=>`<option value="${s.id}" ${f.station===s.id?"selected":""}>${esc(s.part)}: ${esc(s.title)}</option>`).join("");
+    main.innerHTML=`${ENDPOINT?"":`<div class="banner">Preview mode: showing submissions saved on this device only.</div>`}
+      <div class="filters">
+        <label>Week<select id="fw"><option value="">All weeks</option>${LAB.weeks.map(w=>`<option value="${w.num}" ${f.week==String(w.num)?"selected":""}>Week ${w.num}: ${esc(w.title)}</option>`).join("")}</select></label>
+        <label>Station<select id="fs" ${wk?"":"disabled"}><option value="">All stations</option>${stOpts}</select></label>
+        <label>Period<select id="fp"><option value="">All periods</option>${periods.map(p=>`<option ${f.period===p?"selected":""}>${esc(p)}</option>`).join("")}</select></label>
+        <button class="btn small" id="csv">Download CSV</button><button class="btn small" id="print">Print</button>
+      </div>
+      <div class="tabs">${[["students","Students"],["missed","Most missed"],["map","Station map and rubric"]].map(([k,t])=>`<button class="stab sky ${view===k?"on":""}" data-v="${k}">${t}</button>`).join("")}</div>
+      <div id="view"></div>`;
+    document.getElementById("fw").onchange=e=>{f.week=e.target.value;f.station="";render();};
+    document.getElementById("fs").onchange=e=>{f.station=e.target.value;render();};
+    document.getElementById("fp").onchange=e=>{f.period=e.target.value;render();};
+    document.getElementById("csv").onclick=csv;
+    document.getElementById("print").onclick=()=>window.print();
+    main.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;render();});
+    ({students,missed,map})[view]();
+  }
+  function students(){
+    const list=filtered(), V=document.getElementById("view");
+    if(!list.length){V.innerHTML=`<div class="card">No submissions yet for this filter.</div>`;return;}
+    V.innerHTML=`<p class="tag">${list.length} submission${list.length>1?"s":""}. Checked score = auto-scored tasks. Score each written response 0-3 with the rubric (Station map tab). Scores save to the sheet.</p>
+    <table class="t"><tr><th>Student</th><th>Per.</th><th>Station</th><th>Checked score</th><th>Writing (0-3 each)</th><th>Submitted</th><th></th></tr>
+    ${list.map((r,i)=>{const meta=ST[r.station];return `<tr><td>${esc(r.student)}</td><td>${esc(r.period)}</td><td>W${esc(r.week)} ${esc(r.stationPart)}<div class="tag">${esc(r.stationTitle)}</div></td>
+      <td>${esc(r.auto)} / ${esc(r.autoMax)}<br>${barHTML(pct(r.auto,r.autoMax))}</td>
+      <td>${(r.writing||[]).map(w=>`<div style="margin-bottom:4px"><select data-r="${i}" data-wid="${esc(w.id)}"><option value="">–</option>${[0,1,2,3].map(n=>`<option ${r.writingScores&&r.writingScores[w.id]===n?"selected":""}>${n}</option>`).join("")}</select> <span class="tag">${esc(w.label)}</span> <span class="saved" data-ok="${i}-${esc(w.id)}"></span></div>`).join("")}</td>
+      <td class="tag">${esc(new Date(r.timestamp||r.ts).toLocaleString())}</td>
+      <td><button class="btn small" data-open="${esc(r.id)}">${open[r.id]?"Hide":"View"}</button></td></tr>
+      ${open[r.id]?`<tr class="detail"><td colspan="7"><b>Tasks</b><table class="t" style="margin:6px 0 10px">${(r.tasks||[]).map(t=>`<tr><td>${t.score===1?"✓":t.score>0?Math.round(t.score*100)+"%":"✗"}</td><td>${esc(t.label)}</td><td class="tag">Test ${esc(t.test)} · DOK ${esc(t.dok)}</td></tr>`).join("")}</table>
+      <b>Written responses</b>${(r.writing||[]).map(w=>`<div class="tag" style="margin-top:6px">${esc(w.label)}${w.dok?" · DOK "+esc(w.dok):""}</div><div class="wtxt">${esc(w.text)}</div>`).join("")}</td></tr>`:""}`;}).join("")}</table>`;
+    V.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{open[b.dataset.open]=!open[b.dataset.open];render();});
+    V.querySelectorAll("select[data-r]").forEach(s=>s.onchange=()=>{
+      const r=list[+s.dataset.r], ok=V.querySelector(`[data-ok="${s.dataset.r}-${s.dataset.wid}"]`); ok.textContent="saving…";
+      saveScore(r,s.dataset.wid,s.value).then(d=>{ok.textContent=d.ok?"saved":"not saved";}).catch(()=>{ok.textContent="not saved";});
+    });
+  }
+  function missed(){
+    const list=filtered(), agg={}, wagg={};
+    list.forEach(r=>{(r.tasks||[]).forEach(t=>{const k=r.station+"|"+t.id;(agg[k]=agg[k]||{st:r.station,t,sum:0,n:0});agg[k].sum+=t.score;agg[k].n++;});
+      (r.writing||[]).forEach(w=>{const sc=(r.writingScores||{})[w.id];if(sc==null)return;const k=r.station+"|"+w.id;(wagg[k]=wagg[k]||{st:r.station,w,sum:0,n:0});wagg[k].sum+=sc;wagg[k].n++;});});
+    const items=Object.values(agg).sort((a,b)=>a.sum/a.n-b.sum/b.n);
+    const V=document.getElementById("view");
+    if(!items.length){V.innerHTML=`<div class="card">No submissions yet for this filter.</div>`;return;}
+    V.innerHTML=`<p class="tag">Lowest first. Each task lists the Unit 5 test item it prepares students for. Use this before the Friday quiz to pick what to reteach.</p>
+      <table class="t"><tr><th>% correct</th><th>Task</th><th>Station</th><th>Unit 5 test item</th><th>DOK</th><th>Students</th></tr>
+      ${items.map(x=>{const p=Math.round(x.sum/x.n*100),m=ST[x.st];return `<tr><td>${barHTML(p)}</td><td class="${p<60?"low":""}">${esc(x.t.label)}</td><td>W${m?m.w.num:""} ${m?esc(m.s.part):esc(x.st)}</td><td>${esc(x.t.test)}</td><td>${esc(x.t.dok)}</td><td>${x.n}</td></tr>`;}).join("")}</table>
+      <h3 style="margin-top:18px">Written responses (scored so far)</h3>
+      ${Object.keys(wagg).length?`<table class="t"><tr><th>Average (0-3)</th><th>Prompt</th><th>Station</th><th>Scored</th></tr>${Object.values(wagg).sort((a,b)=>a.sum/a.n-b.sum/b.n).map(x=>{const m=ST[x.st];return `<tr><td>${(x.sum/x.n).toFixed(1)}</td><td>${esc(x.w.label)}</td><td>W${m?m.w.num:""} ${m?esc(m.s.part):""}</td><td>${x.n}</td></tr>`;}).join("")}</table>`:`<p class="tag">No written responses scored yet.</p>`}`;
+  }
+  function map(){
+    document.getElementById("view").innerHTML=`<div class="card"><h3>Writing rubric (0-3)</h3><table class="t">
+      <tr><td><b>3</b></td><td>Correct claim. Specific evidence from the model, data, or test results (names numbers or what is shown). Reasoning explains the science idea and uses unit words correctly.</td></tr>
+      <tr><td><b>2</b></td><td>Correct claim and evidence, but reasoning is missing, vague, or only repeats the evidence.</td></tr>
+      <tr><td><b>1</b></td><td>Claim only, or claim with evidence that does not support it.</td></tr>
+      <tr><td><b>0</b></td><td>Incorrect claim, off topic, or blank.</td></tr></table>
+      <p class="tag">Students see a model answer only after they lock in. Paste is turned off in written answers.</p></div>
+      ${LAB.weeks.map(w=>`<div class="card"><h3>Week ${w.num}: ${esc(w.title)} <span class="tag">${esc(w.std)}</span></h3><table class="t"><tr><th>Station</th><th>Task</th><th>Unit 5 test item</th><th>DOK</th></tr>
+      ${w.stations.map(s=>s.blocks.filter(b=>b.id).map((b,i)=>`<tr><td>${i?"":`<b>${esc(s.part)}</b><div class="tag">${esc(s.title)}</div>`}</td><td>${esc(b.label)}${b.type==="write"?" <span class='tag'>(written, teacher scored)</span>":""}</td><td>${esc(b.test||s.test)}</td><td>${esc(b.dok||s.dok)}</td></tr>`).join("")).join("")}</table></div>`).join("")}`;
+  }
+  function csv(){
+    const list=filtered(), q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+    const lines=[["Student","Period","Week","Station","Station title","Checked score","Checked max","Checked %","Writing points","Writing max scored","Submitted"].map(q).join(",")];
+    list.forEach(r=>{const ws=r.writingScores||{},wp=Object.values(ws).reduce((a,b)=>a+b,0);lines.push([r.student,r.period,r.week,r.stationPart,r.stationTitle,r.auto,r.autoMax,pct(r.auto,r.autoMax),wp,Object.keys(ws).length*3,r.timestamp||r.ts].map(q).join(","));});
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="matter-lab-results.csv";a.click();
+  }
+  document.getElementById("refresh").onclick=load;
+  document.getElementById("logout").onclick=()=>{sessionStorage.removeItem("ml:pw");pw="";rows=[];login();};
+  load();
+})();
+</script>
+</body>
+</html>
